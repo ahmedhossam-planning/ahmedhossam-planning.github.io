@@ -1,4 +1,5 @@
 (()=>{'use strict';
+  const AR=document.documentElement.lang==='ar';
   const $=(q,root=document)=>root.querySelector(q),$$=(q,root=document)=>[...root.querySelectorAll(q)];
   const navButton=$('[data-nav-toggle]');
   if(navButton){const nav=$('#site-nav');navButton.addEventListener('click',()=>{let on=navButton.getAttribute('aria-expanded')!=='true';navButton.setAttribute('aria-expanded',String(on));nav.classList.toggle('is-open',on)});$$('a',nav).forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('is-open');navButton.setAttribute('aria-expanded','false')}));}
@@ -52,10 +53,10 @@
   const gallery=$('#report-gallery');
   if(gallery&&window.AH_REPORTS){const buttons=$$('[data-kind]'),count=$('#report-count');let selected='All';
     function card(item){let a=document.createElement('article');a.className='sample-card';a.dataset.kind=item.kind;
-     let t=document.createElement('div');t.className='sample-thumb';let img=document.createElement('img');img.src=item.thumb;img.alt='Preview of '+item.title+' report';img.loading='lazy';t.append(img);
-     let body=document.createElement('div');body.className='sample-body';let micro=document.createElement('span');micro.className='eyebrow';micro.textContent=item.kind+' / '+item.sector;let h=document.createElement('h3');h.textContent=item.title;let p=document.createElement('p');p.textContent=item.desc;
-     let l=document.createElement('a');l.className='link-arrow';l.href=item.href;l.target='_blank';l.rel='noopener';l.textContent='View PDF';l.setAttribute('aria-label','Open '+item.title+' PDF');body.append(micro,h,p,l);a.append(t,body);return a;}
-    function render(){buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.kind===selected)));let reports=window.AH_REPORTS.filter(r=>selected==='All'||r.kind===selected);gallery.replaceChildren(...reports.map(card));count.textContent=reports.length+(reports.length===1?' report':' reports')+(selected==='All'?' in the library':' · '+selected);}
+     let t=document.createElement('div');t.className='sample-thumb';let img=document.createElement('img');img.src=item.thumb;img.alt=(AR?'معاينة تقرير ':'Preview of ')+item.title+(AR?'':' report');img.loading='lazy';t.append(img);
+     let body=document.createElement('div');body.className='sample-body';let micro=document.createElement('span');micro.className='eyebrow';micro.textContent=(item.kindLabel||item.kind)+' / '+item.sector;let h=document.createElement('h3');h.textContent=item.title;let p=document.createElement('p');p.textContent=item.desc;
+     let l=document.createElement('a');l.className='link-arrow';l.href=item.href;l.target='_blank';l.rel='noopener';l.textContent=AR?'افتح ملف PDF':'View PDF';l.setAttribute('aria-label',(AR?'افتح ملف ':'Open ')+item.title+' PDF');body.append(micro,h,p,l);a.append(t,body);return a;}
+    function render(){buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.kind===selected)));let reports=window.AH_REPORTS.filter(r=>selected==='All'||r.kind===selected);gallery.replaceChildren(...reports.map(card));const lab=(buttons.find(b=>b.dataset.kind===selected)||{}).textContent||selected;count.textContent=AR?(reports.length+(reports.length===1?' تقرير':' تقارير')+(selected==='All'?' في المكتبة':' · '+lab)):(reports.length+(reports.length===1?' report':' reports')+(selected==='All'?' in the library':' · '+lab));}
     buttons.forEach(b=>b.addEventListener('click',()=>{selected=b.dataset.kind;render()}));render();
   }
   // Site photos: static manifest, and temporary local-only browser preview (never uploaded).
@@ -75,15 +76,15 @@
     const say=(msg,ok)=>{status.textContent=msg;status.className='form-status '+(ok?'is-ok':'is-err');};
     inquiry.addEventListener('submit',async e=>{e.preventDefault();
       const d=new FormData(inquiry);
-      if((d.get('website')||'').trim()){say('Thank you. Your enquiry has been sent.',true);inquiry.reset();return;}
+      if((d.get('website')||'').trim()){say(AR?'شكراً لك، أُرسل استفسارك.':'Thank you. Your enquiry has been sent.',true);inquiry.reset();return;}
       const name=(d.get('name')||'').trim(),email=(d.get('email')||'').trim(),details=(d.get('details')||'').trim();
-      if(!name||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)||!details){say('Please add your name, a valid email and a short description.',false);return;}
+      if(!name||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)||!details){say(AR?'يرجى إدخال الاسم وبريد إلكتروني صحيح ووصف موجز.':'Please add your name, a valid email and a short description.',false);return;}
       const body=new URLSearchParams({name,email,project:(d.get('project')||'').trim(),service:d.get('service')||'',details,page:location.pathname});
-      btn.disabled=true;btn.textContent='Sending...';
+      const btnLabel=btn.textContent;btn.disabled=true;btn.textContent=AR?'جارٍ الإرسال...':'Sending...';
       try{await fetch(ENDPOINT,{method:'POST',mode:'no-cors',body});
-        say('Thank you, '+name.split(' ')[0]+'. Your enquiry has been sent and I will reply by email within one working day.',true);inquiry.reset();}
-      catch(err){say('The form could not be sent. Please email ahmed.hs.abdulhamid@gmail.com or use WhatsApp.',false);}
-      finally{btn.disabled=false;btn.textContent='Send enquiry';}
+        say(AR?('شكراً لك يا '+name.split(' ')[0]+'، أُرسل استفسارك وسأرد عليك بالبريد الإلكتروني خلال يوم عمل واحد.'):('Thank you, '+name.split(' ')[0]+'. Your enquiry has been sent and I will reply by email within one working day.'),true);inquiry.reset();}
+      catch(err){say(AR?'تعذّر إرسال النموذج. يرجى المراسلة على ahmed.hs.abdulhamid@gmail.com أو عبر واتساب.':'The form could not be sent. Please email ahmed.hs.abdulhamid@gmail.com or use WhatsApp.',false);}
+      finally{btn.disabled=false;btn.textContent=btnLabel;}
     });
   }
 })();
